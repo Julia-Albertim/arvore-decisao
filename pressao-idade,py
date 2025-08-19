@@ -1,0 +1,34 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import kagglehub
+import os
+
+# Baixa dataset
+path = kagglehub.dataset_download("fatemehmohammadinia/heart-attack-dataset-tarik-a-rashid")
+csv_file = [f for f in os.listdir(path) if f.endswith(".csv")][0]
+csv_file = os.path.join(path, csv_file)
+
+# Carrega dataset
+df = pd.read_csv(csv_file)
+
+
+# Traduzindo gênero para português
+df['Gender'] = df['Gender'].map({0: 'Feminino', 1: 'Masculino'})
+
+# Categoriza idade em faixas
+df['Faixa etária'] = pd.cut(df['Age'], bins=[0, 30, 45, 60, 75, 100], 
+                            labels=['0-30','31-45','46-60','61-75','76+'])
+
+# Categoriza pressão sistólica em níveis
+df['Pressão'] = pd.cut(df['Systolic blood pressure'], bins=[0, 100, 120, 140, 160, 200, 300],
+                       labels=['Muito baixa','Baixa','Normal','Alta','Muito alta','Extrema'])
+
+# Countplot de gênero x faixa etária, com cor por pressão
+sns.countplot(data=df, x='Gender', hue='Pressão')
+
+plt.title('Distribuição de Gênero por Níveis de Pressão Sistólica')
+plt.xlabel('Gênero')
+plt.ylabel('Contagem')
+plt.legend(title='Pressão')
+plt.show()
